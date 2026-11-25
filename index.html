@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="bc-ver" content="13cb5a2fe7">
+<meta name="bc-ver" content="7e8468fbf5">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-T9WmlEucypUYbto7Q2yiNopNthAfK1bL1MRuMrMdWio=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-p2W8K9tjso2W56+xoZIy/rLvbPnIX6lHGDKt9b27OEs=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Build Camera</title>
@@ -2568,12 +2568,12 @@ async function camOpenBest(){const fm={ideal:CAM.facing};const all=[{width:{idea
   let best=null,bestPx=0;const px=s=>{const t=s.getVideoTracks()[0];const st=t&&t.getSettings?t.getSettings():{};return (st.width||0)*(st.height||0)};
   for(const t of tries){let s=null;try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:fm,...t}})}catch(e){continue}
     const n=px(s);if(n>bestPx){if(best)best.getTracks().forEach(x=>x.stop());best=s;bestPx=n;try{localStorage.setItem('pc-camc-'+CAM.facing,String(all.indexOf(t)))}catch(e){}}else s.getTracks().forEach(x=>x.stop());
-    if(bestPx>=1.9e6||(bestPx===0&&best))break}
+    if(bestPx>=1.9e6||(bestPx===0&&best)||(last>=0&&best))break}
   if(!best)best=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:CAM.facing}});
   return best}
-async function camStart(){const v=$('#camv');if(!v)return;const tok=CAM.tok=(CAM.tok||0)+1;
+async function camStart(){const v=$('#camv');if(!v)return;const tok=CAM.tok=(CAM.tok||0)+1;CAM.ready=false;
   try{const st=await camOpenBest();if(tok!==CAM.tok||!M||M.kind!=='cam'||!document.body.contains(v)){st.getTracks().forEach(x=>x.stop());return}
-    if(CAM.stream&&CAM.stream!==st)CAM.stream.getTracks().forEach(x=>x.stop());CAM.stream=st;v.srcObject=CAM.stream;await v.play().catch(()=>{});zoomSetup();const w=$('#camwait');if(w)w.hidden=true;
+    if(CAM.stream&&CAM.stream!==st)CAM.stream.getTracks().forEach(x=>x.stop());CAM.stream=st;v.srcObject=CAM.stream;await v.play().catch(()=>{});zoomSetup();await camFirstFrame(v);if(zBusy)await zBusy.catch(()=>{});if(tok!==CAM.tok)return;CAM.ready=true;const w=$('#camwait');if(w)w.hidden=true;if(CAM.pend)setTimeout(camFirePend,30);
     const tr=CAM.stream.getVideoTracks()[0];if(tr){const me=CAM.stream;tr.addEventListener('ended',()=>{if(CAM.stream===me)camRestart()})}
     if(CAM.torch)camTorch(true);clearInterval(CAM.stick);CAM.stick=setInterval(stampTick,1000);stampTick()}
   catch(e){const er=$('#camerr');if(er){er.hidden=false;er.innerHTML='Camera access was blocked. Allow camera for buildcamera.com in Settings → Safari → Camera, or <button class="btn sm" data-a="camFallback">Use the phone camera</button>'}}
@@ -2605,7 +2605,10 @@ function zoomSetup(){const t=CAM.stream&&CAM.stream.getVideoTracks()[0];let cp={
   cam.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true})}
 /* the part of the camera frame that's zoomed in on, for photos and video */
 function zoomCrop(v){const z=!CAM.hwz&&CAM.zoom>1?CAM.zoom:1,w=v.videoWidth,h=v.videoHeight,sw=Math.round(w/z),sh=Math.round(h/z);return{sx:Math.round((w-sw)/2),sy:Math.round((h-sh)/2),sw,sh}}
-function camStop(){CAM.tok=(CAM.tok||0)+1;if(CAM.rec)recStop(true);lvlStop();clearInterval(CAM.stick);CAM.stick=0;CAM.torch=false;if(CAM.audio){CAM.audio.getTracks().forEach(t=>t.stop());CAM.audio=null}if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}if(CAM.watch!=null&&navigator.geolocation){navigator.geolocation.clearWatch(CAM.watch);CAM.watch=null}}
+function camFirePend(){if(!CAM.pend||!M||M.kind!=='cam')return;CAM.pend=0;const w=$('#camwait');if(w&&CAM.ready)w.hidden=true;camShoot()}
+/* wait for the first real picture from the camera (up to 2 s) */
+function camFirstFrame(v){return new Promise(r=>{let done=false;const ok=()=>{if(!done){done=true;r()}};setTimeout(ok,2000);const chk=()=>{if(done)return;if(v.videoWidth&&v.readyState>=2){if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>ok());else requestAnimationFrame(()=>requestAnimationFrame(ok))}else setTimeout(chk,40)};chk()})}
+function camStop(){CAM.tok=(CAM.tok||0)+1;CAM.ready=false;CAM.pend=0;if(CAM.rec)recStop(true);lvlStop();clearInterval(CAM.stick);CAM.stick=0;CAM.torch=false;if(CAM.audio){CAM.audio.getTracks().forEach(t=>t.stop());CAM.audio=null}if(CAM.stream){CAM.stream.getTracks().forEach(t=>t.stop());CAM.stream=null}if(CAM.watch!=null&&navigator.geolocation){navigator.geolocation.clearWatch(CAM.watch);CAM.watch=null}}
 const sndOn=()=>{try{return localStorage.getItem('pc-snd')!=='off'}catch(e){return true}};
 let ACX=null;
 function shutterSound(){if(!sndOn())return;try{ACX=ACX||new (window.AudioContext||window.webkitAudioContext)();if(ACX.state==='suspended')ACX.resume();const t=ACX.currentTime+.005,sr=ACX.sampleRate;
@@ -2643,7 +2646,7 @@ function recStart(){const v=$('#camv');if(!v||!v.videoWidth||!window.MediaRecord
 function recStop(quiet){const r=CAM.rec;if(!r)return;CAM.rec=null;cancelAnimationFrame(CAM.raf);clearInterval(CAM.tick);try{r.rec.state!=='inactive'&&r.rec.stop()}catch(e){}
   const sh=document.querySelector('.camshut');if(sh){sh.classList.remove('on');sh.setAttribute('aria-label','Start recording')}const tm=$('#camtimer');if(tm)tm.hidden=true;if(!quiet)shutterSound()}
 /* shutter: react the moment a finger touches it (not on lift), give the flash and sound right away, grab the frame, then let the next tap through. Saving happens behind the scenes. */
-async function camShoot(){const v=$('#camv');if(!v)return;if(CAM.busy){CAM.again=(CAM.again||0)+1;return}if(!v.videoWidth){toast('Camera is still starting.');return}if(v.videoWidth*v.videoHeight<3e5){toast('Camera is still starting. Try again in a second.');return}CAM.busy=true;
+async function camShoot(){const v=$('#camv');if(!v)return;if(CAM.busy){CAM.again=(CAM.again||0)+1;return}if(!CAM.ready||zBusy||!v.videoWidth||v.videoWidth*v.videoHeight<3e5){if(!CAM.pend){CAM.pend=1;haptic('shot');const w=$('#camwait');if(w){w.textContent='Starting camera… your photo will be taken';w.hidden=false}if(CAM.ready&&zBusy)zBusy.finally(()=>setTimeout(camFirePend,60))}return}CAM.busy=true;
   shutterSound();{const f=$('#camflash');if(f){f.classList.remove('go');void f.offsetWidth;f.classList.add('go')}}haptic('shot');
   let c=null;const tr=CAM.stream&&CAM.stream.getVideoTracks()[0];
   if(window.ImageCapture&&tr){try{const bm=await createImageBitmap(await new ImageCapture(tr).takePhoto());const z=!CAM.hwz&&CAM.zoom>1?CAM.zoom:1,sw=Math.round(bm.width/z),sh=Math.round(bm.height/z);c=document.createElement('canvas');c.width=sw;c.height=sh;c.getContext('2d').drawImage(bm,Math.round((bm.width-sw)/2),Math.round((bm.height-sh)/2),sw,sh,0,0,sw,sh)}catch(e){c=null}}

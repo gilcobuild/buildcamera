@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="bc-ver" content="5b0efe68a2">
+<meta name="bc-ver" content="64fe8e5c8e">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-Pk9m2ioZGgogFumFhq8alsDzXDga1OunX/GZwFbSHr8=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-wMx9TsGXot3lDMEmDEq1UK2uBSNAVMcmqB+Wve+BoWc=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Build Camera</title>
@@ -1031,7 +1031,7 @@ const ZONE_CUT=Date.UTC(2026,10,14,12);
 const zonesOn=pid=>{const p=pid&&P(pid);if(!p)return true;return p.useZones!=null?!!p.useZones:(p.createdAt||0)<ZONE_CUT};
 const zHide=pid=>zonesOn(pid)?'':' style="display:none"';
 function zPidNow(){const m=typeof M!=='undefined'&&M&&(M.pid||(M.task&&M.task.projectId)||(M.cap&&M.cap.pid)||(M.kind==='plan'&&((S.photos.find(x=>x.id===M.id)||{}).projectId)));if(m)return m;if(V.tab==='settings')return V.zPid||V.lastProject||((S.projects||[])[0]||{}).id||null;return V.pid||V.lastProject||null}
-const zoneList=(pid)=>{if(typeof S==='undefined')return [];pid=pid||zPidNow();const st=S.settings||[];const own=pid&&st.find(x=>x.id==='zones:'+pid);if(own&&Array.isArray(own.list))return own.list;
+const zoneList=(pid)=>{if(typeof S==='undefined')return [];pid=pid||zPidNow();const st=S.settings||[];const own=pid&&(st.find(x=>x.id==='zones_'+pid)||st.find(x=>x.id==='zones:'+pid));if(own&&Array.isArray(own.list))return own.list;
   const used=[...new Set([...allPhotos().filter(p=>p.projectId===pid).map(p=>p.zone),...S.tasks.filter(t=>t.projectId===pid).map(t=>t.zone)].filter(Boolean))];
   const pr=pid&&P(pid),old=st.find(x=>x.id==='zones');if(old&&Array.isArray(old.list)&&(!pr||(pr.createdAt||0)<ZONE_CUT))return [...new Set([...old.list,...used])];return used.sort()};
 const tradeList=()=>{const t=(typeof S!=='undefined'&&S.settings||[]).find(x=>x.id==='trades');return t&&Array.isArray(t.list)?t.list:TRADES};
@@ -1106,7 +1106,7 @@ function tEnhance(inp){if(inp.dataset.zp)return;const L=[...new Set([...tradeLis
   sel.addEventListener('change',()=>{if(sel.value==='__new'){inp.hidden=false;inp.value='';inp.focus();return}inp.value=sel.value;inp.hidden=true;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))})}
 new MutationObserver(()=>{document.querySelectorAll('input[list="dl-zones"]:not([data-zp])').forEach(zEnhance);document.querySelectorAll('input[list="dl-trades"]:not([data-zp])').forEach(tEnhance);document.querySelectorAll('form:not([autocomplete]),input:not([autocomplete]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),textarea:not([autocomplete])').forEach(el=>{if(el.type==='password'||el.type==='email'||(el.tagName==='FORM'?el:el.closest('form'))?.querySelector('input[type=password]'))return;el.setAttribute('autocomplete','off')})}).observe(document.documentElement,{childList:true,subtree:true});
 const LISTS={zones:{get:()=>zoneList(),name:'Work Zone',ph:'New zone, e.g. Building B, Level 2'},trades:{get:()=>tradeList(),name:'Trade Partner',ph:'New trade, e.g. Masonry'}};
-function saveList(k,list){if(k==='zones'){const pid=zPidNow();if(pid)k='zones:'+pid}return put('settings',{id:k,list:[...new Set(list.map(t=>String(t).trim()).filter(Boolean))]})}
+function saveList(k,list){if(k==='zones'){const pid=zPidNow();if(pid)k='zones_'+pid}return put('settings',{id:k,list:[...new Set(list.map(t=>String(t).trim()).filter(Boolean))]})}
 function listRowsHtml(k){if(k==='zones')return zoneTreeHtml();const L=LISTS[k].get();return L.length?L.map((t,i)=>`<div class="ck" style="align-items:center;gap:6px" data-reo="${k}" data-v="${esc(t)}">${DESK()?`<span class="dh" title="Drag to move" aria-hidden="true">&#8942;&#8942;</span>`:''}<input type="text" value="${esc(t)}" data-ch="lstRen" data-k="${k}" data-i="${i}" autocapitalize="words" aria-label="${LISTS[k].name} name" style="flex:1;min-width:0"><button class="ib" data-a="lstDel" data-k="${k}" data-i="${i}" aria-label="Remove ${esc(t)}">${I('trash')}</button></div>`).join(''):'<p class="note" style="margin:6px 0">Nothing on the list yet.</p>'}
 function listCard(k,title){const L=LISTS[k].get(),T=k==='zones'?L.filter(z=>!z.includes(ZS)):L;return `<details class="card stack stl" id="st-${k}" data-k="${k}" ${stOpen(k)?'open':''}>${stSum(k,title,k==='zones'?T.length+' top level, '+L.length+' in all':L.length+' item'+(L.length===1?'':'s'),stPrev(T))}${k==='zones'&&V.tab==='settings'&&S.projects.length?`<label class="f">Job<select data-ch="zPick">${visProjects().map(p=>`<option value="${p.id}" ${p.id===zPidNow()?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label><p class="note" style="margin:0">Each job has its own work zones.</p>`:''}<div class="list" id="ls-${k}">${listRowsHtml(k)}</div><form data-sub="lstAdd" data-k="${k}" class="row"><input type="text" name="t" placeholder="${esc(LISTS[k].ph)}" autocapitalize="words" style="flex:1;min-width:180px"><button class="btn pri" type="submit" data-keepfocus>${I('plus')} Add</button></form></details>`}
 const tagList=()=>{const t=(typeof S!=='undefined'&&S.settings||[]).find(x=>x.id==='tags');return t&&Array.isArray(t.list)&&t.list.length?t.list:TAGS_DEF};
@@ -1207,8 +1207,11 @@ async function wqWrite(op,col,id,data){
   try{const r=DB.collection(col).doc(id);await (op==='set'?r.set(data):op==='update'?r.update(data):r.delete())}catch(e){wqAdd(op,col,id,data);wqNote()}}
 let wqBusy=false;
 async function wqFlush(){if(OFFLINE()){qRun();return}if(wqBusy||!DB||navigator.onLine===false)return;wqBusy=true;
-  try{for(const w of wqGet()){if(w.team!==qTeam())continue;const r=DB.collection(w.col).doc(w.id);
-      try{await (w.op==='set'?r.set(w.data):w.op==='update'?r.update(w.data):r.delete())}catch(e){break}
+  try{for(const w of wqGet()){if(w.team!==qTeam())continue;
+      /* a saved change with a name the server won't take (like "zones:job") is renamed so it can't block the changes behind it */
+      const id=String(w.id).replace(/[^A-Za-z0-9_-]/g,'_').slice(0,100)||'x';
+      try{const r=DB.collection(w.col).doc(id);await (w.op==='set'?r.set(w.data):w.op==='update'?r.update(w.data):r.delete())}
+      catch(e){if(e&&e.code==='invalid_argument'){try{window.Sentry&&Sentry.captureMessage('wq drop '+w.col+' '+w.op+': '+(e.message||''))}catch(_){}}else break}
       wqPut(wqGet().filter(x=>!(x.col===w.col&&x.id===w.id&&x.team===w.team)))}}finally{wqBusy=false}}
 addEventListener('online',()=>setTimeout(wqFlush,800));setInterval(wqFlush,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wqFlush()});
 /* one-tap delete with Undo: the change waits 6 seconds (or until the app is closed), then really happens */
@@ -1235,7 +1238,7 @@ const qTeam=()=>window.BC&&BC.teamId?BC.teamId():'';
 window.BCqueued=async()=>Q.items.filter(x=>!x.team||x.team===qTeam()).length;
 async function qSave(item){if(!item.team&&qTeam())item.team=qTeam();Q.items.push(item);try{Q.db=Q.db||await idb();if(Q.db)Q.db.transaction('q','readwrite').objectStore('q').put(item)}catch(e){}renderTop()}
 async function qDrop(id){Q.items=Q.items.filter(x=>x.id!==id);try{if(Q.db)Q.db.transaction('q','readwrite').objectStore('q').delete(id)}catch(e){}renderTop()}
-async function qLoad(){try{Q.db=await idb();if(!Q.db)return;const r=Q.db.transaction('q').objectStore('q').getAll();r.onsuccess=()=>{(r.result||[]).forEach(it=>{if(!Q.items.some(x=>x.id===it.id)){Q.items.push(it);PEND[it.id]={...it.doc,id:it.id,url:URL.createObjectURL(it.blob),pending:true}}});renderTop();scheduleRender();qRun()}}catch(e){}}
+async function qLoad(){try{Q.db=await idb();if(!Q.db)return;const r=Q.db.transaction('q').objectStore('q').getAll();r.onsuccess=()=>{(r.result||[]).forEach(it=>{if(!Q.items.some(x=>x.id===it.id)){Q.items.push(it);if(!it.replace)PEND[it.id]={...it.doc,id:it.id,url:URL.createObjectURL(it.blob),pending:true}}});renderTop();scheduleRender();qRun()}}catch(e){}}
 let qBusy=false;
 const pendEdits=id=>{const p=PEND[id];if(!p)return {};const o={...p};delete o.url;delete o.thumb;delete o.pending;delete o.id;return o};
 /* is there real signal right now? (a quick ping, gives up after 5 s) */
@@ -1250,6 +1253,7 @@ async function qRun(){
   if(qBusy||!AS||!Q.items.length||OFFLINE())return; qBusy=true;
   for(const it of [...Q.items]){
     if(it.team&&it.team!==qTeam())continue; /* belongs to a different company signed in on this phone before */
+    if(it.replace){try{const up=await upMedia(it.blob,it.thumb);await upd('photos',it.replace,{...up,mk:it.doc.mk});const o=it.old||{};if(o.assetId&&o.assetId!==up.assetId)delAsset(o);await qDrop(it.id)}catch(e){break}continue}
     try{const up=await upMedia(it.blob,it.thumb);await put('photos',{...it.doc,...pendEdits(it.id),id:it.id,...up});delete PEND[it.id];await qDrop(it.id);if(hookOn()&&!it.doc.private)BC.hook('photo.created',hookPhoto({...it.doc,id:it.id,url:up.url}))}
     catch(e){break}
   }
@@ -2078,8 +2082,8 @@ function scrProject(){
   const cnt={photos:n,plans:allPlans(p.id).reduce((a,x)=>a+planList(x).length,0),docs:allPhotos().filter(x=>x.projectId===p.id&&x.kind==='doc').length,checklists:S.checklists.filter(c=>c.projectId===p.id).length,tasks:S.tasks.filter(t=>t.projectId===p.id&&!t.done&&t.type!=='punch').length,punch:S.tasks.filter(t=>t.projectId===p.id&&t.type==='punch'&&!t.done).length};
   const dir=p.lat!=null?`<a class="btn sm" href="https://www.google.com/maps/dir/?api=1&destination=${+p.lat},${+p.lng}" target="_blank" rel="noopener">${I('pin')} Directions</a>`:'';
   const desk=DESK()?`<div class="pdesk"><div class="pdtop"><button class="bkl" data-a="tab" data-t="projects">${I('back')} Projects</button><span class="sp"></span>${isAdminMe()?`<a class="btn sm" href="/admin/devices/?src=${encodeURIComponent('/?job='+p.id)}" title="See this job on iPhone, iPad and laptop">${I('phone')} iPhone View</a>`:''}${starBtn(p)}<button class="btn sm" data-a="pSel" data-id="${p.id}">${I('share')} Share</button><button class="btn sm" data-a="shareJob" data-pid="${p.id}">${I('link')} Guest Link</button>${canInvite()?`<button class="btn sm" data-a="jobInvite" data-pid="${p.id}">${I('plus')} Invite</button>`:''}<button class="btn sm" data-a="ptab" data-t="reports">${I('report')} Report</button>${dir}<button class="btn sm stamp" data-a="capture" data-pid="${p.id}">${I('camera')} Take Photos</button></div>
-   <div class="pdhd2"><h1>${esc(p.name)}</h1>${p.address?`<a class="ad" href="${gmSearch(p.address)}" target="_blank" rel="noopener">${esc(p.address)}</a>`:'<span class="note">No address yet</span>'}</div><div class="row" style="margin-bottom:8px">${pstat(p)}${p.companyName?`<span class="note">${esc(p.companyName)}</span>`:''}${p.jobNumber?`<span class="note">Job ${esc(p.jobNumber)}</span>`:''}<button class="btn sm" data-a="ptab" data-t="info">${I('pen')} Edit Job Info</button></div></div>`:'';
-  return `<div class="phc ph-only2"><button class="bk" data-a="tab" data-t="projects" aria-label="Back to Projects">${I('back')}</button><div class="nm"><h1>${esc(p.name)}</h1><span class="adr">${pstat(p)}<span class="ad">${esc(p.address||'No address yet')}</span></span></div>${starBtn(p)}</div>
+   <div class="pdhd2"><h1>${esc(p.name)}</h1><button class="ib" data-a="editJob" aria-label="Edit job name and address" title="Edit job name and address">${I('pen')}</button>${p.address?`<a class="ad" href="${gmSearch(p.address)}" target="_blank" rel="noopener">${esc(p.address)}</a>`:'<span class="note">No address yet</span>'}</div><div class="row" style="margin-bottom:8px">${pstat(p)}${p.companyName?`<span class="note">${esc(p.companyName)}</span>`:''}${p.jobNumber?`<span class="note">Job ${esc(p.jobNumber)}</span>`:''}<button class="btn sm" data-a="ptab" data-t="info">${I('pen')} Edit Job Info</button></div></div>`:'';
+  return `<div class="phc ph-only2"><button class="bk" data-a="tab" data-t="projects" aria-label="Back to Projects">${I('back')}</button><div class="nm"><h1>${esc(p.name)}</h1><span class="adr">${pstat(p)}<span class="ad">${esc(p.address||'No address yet')}</span></span></div><button class="ib" data-a="editJob" aria-label="Edit job name and address">${I('pen')}</button>${starBtn(p)}</div>
   ${featOn('punch')?`<div class="pacts1"><button class="btn pri" data-a="punchStart" data-pid="${p.id}">${I('flag')} Add Punch Item</button></div>`:''}
   ${desk}<div class="pwrap"><div class="pmain" style="min-width:0"><div class="ptabs" role="tablist">${tabs.map(([k,l])=>`<button class="ptab" role="tab" data-a="ptab" data-t="${k}" aria-selected="${V.ptab===k}">${l}${cnt[k]!=null?` <span class="cnt">(${cnt[k]})</span>`:''}</button>`).join('')}</div>${body}</div>${DESK()?`<aside class="paside" aria-label="Project details">${asideHtml(p)}</aside>`:''}</div>`;
 }
@@ -2487,7 +2491,7 @@ function renderModal(){
   else if(M.kind==='onboard')h=onboardSheet();
   else if(M.kind==='sheetRen'){const pl=S.photos.find(x=>x.id===M.id);h=sheet('Rename Sheet',`<form class="stack" data-sub="sheetRenSave"><label class="f">Sheet Name<input type="text" id="sr-name" name="n" value="${esc(pl?sheetName(pl,M.n):'')}" required maxlength="60" autocapitalize="characters" placeholder="A-101 Level 1 Floor Plan"></label><button class="btn pri" type="submit">Save</button></form>`)}
   else if(M.kind==='albName')h=sheet(M.old?'Rename Album':'New Album',`<form class="stack" data-sub="albSave"><label class="f">Album Name<input type="text" id="al-name" name="n" value="${esc(M.old||'')}" required autocapitalize="words" placeholder="E.g. Level 2 Rough-In"></label>${M.old?'':'<p class="note" style="margin:0">Then open photos and add them to it, or use Select → Edit to add many at once.</p>'}<button class="btn pri" type="submit">${M.old?'Rename':'Create Album'}</button></form>`);
-  else if(M.kind==='cam'){el.innerHTML=camHtml();el.hidden=false;mlock();camStart();return}
+  else if(M.kind==='cam'){motionAsk();el.innerHTML=camHtml();el.hidden=false;mlock();camStart();return}
   else if(M.kind==='busy')h=sheet(M.title,`<div class="empty"><b>${esc(M.msg)}</b><span id="busymsg"></span></div>`);
   el.innerHTML=h;
   if(M.kind==='markup')mkInit();
@@ -2544,15 +2548,15 @@ async function camTorch(force){const b=$('#camtorch');const tr=CAM.stream&&CAM.s
 /* iPhone asks for Motion access to read the tilt sensor; we don't ask, so the level is off there */
 const MOTION_ASK=(()=>{try{return !!(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function')}catch(e){return false}})();
 const lvlOn=()=>{try{return localStorage.getItem('pc-level')!=='off'}catch(e){return true}};
-function lvlMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;CAM.g=[g.x,g.y];if(Math.abs(g.y)>7&&Math.abs(g.x)<3)CAM.ys=g.y>0?1:-1;if(!CAM.lraf)CAM.lraf=requestAnimationFrame(lvlDraw)}
+function lvlMotion(e){const g=e.accelerationIncludingGravity;if(!g||g.x==null)return;CAM.g=[g.x,g.y];CAM.gAt=Date.now();if(Math.abs(g.y)>7&&Math.abs(g.x)<3)CAM.ys=g.y>0?1:-1;if(!CAM.lraf)CAM.lraf=requestAnimationFrame(lvlDraw)}
 function lvlDraw(){CAM.lraf=0;const el=$('#camlvl');if(!el||el.hidden||!CAM.g)return;const[x,y]=CAM.g;let d;
   if(Math.abs(y)>=Math.abs(x)){const s=y>=0?1:-1;d=Math.atan2(s*x,s*y)}else{const s=x>=0?1:-1;d=Math.atan2(-s*y,s*x)}
   d=d*180/Math.PI;const ok=Math.abs(d)<1.5;el.classList.toggle('ok',ok);el.querySelector('i').style.transform=`rotate(${ok?0:d.toFixed(1)}deg)`;el.querySelector('b').textContent=ok?'Level':Math.abs(d)<25?Math.round(Math.abs(d))+'°':''}
 /* iPhone: ask for motion once, on the first tap after the app opens (iPhone only allows asking after a tap). It's used to tell which way the phone is held, so landscape photos save right side up. */
 let MOTION_OK=false;
-if(MOTION_ASK){const ask=()=>{removeEventListener('click',ask,true);try{if(localStorage.getItem('pc-motion')==='denied')return}catch(e){}
-  try{DeviceMotionEvent.requestPermission().then(st=>{MOTION_OK=st==='granted';try{localStorage.setItem('pc-motion',MOTION_OK?'granted':'denied')}catch(e){}if(MOTION_OK&&M&&M.kind==='cam')lvlStart()}).catch(()=>{})}catch(e){}};
-  addEventListener('click',ask,true)}
+/* ask again each time the camera opens until it's allowed: without it, sideways photos can't be turned right side up */
+function motionAsk(){if(!MOTION_ASK||MOTION_OK)return;try{DeviceMotionEvent.requestPermission().then(st=>{MOTION_OK=st==='granted';try{localStorage.setItem('pc-motion',MOTION_OK?'granted':'denied')}catch(e){}if(MOTION_OK&&M&&M.kind==='cam')lvlStart()}).catch(()=>{})}catch(e){}}
+if(MOTION_ASK){const ask=()=>{removeEventListener('click',ask,true);motionAsk()};addEventListener('click',ask,true)}
 function lvlStart(){if(CAM.lvl||(MOTION_ASK&&!MOTION_OK))return;try{if(window.DeviceMotionEvent){CAM.lvl=1;addEventListener('devicemotion',lvlMotion)}}catch(e){}}
 function lvlStop(){if(CAM.lvl){removeEventListener('devicemotion',lvlMotion);CAM.lvl=0}}
 function camOri(){if(!CAM.g)return 0;const[x,y]=CAM.g;if(Math.abs(x)<5||Math.abs(x)<Math.abs(y)*1.2)return 0;const s=CAM.ys||1;return x*s>0?-90:90}
@@ -3537,7 +3541,10 @@ const ACT={
   mkScale:()=>{const s=MK.shapes.find(x=>x.t==='scale');const inch=(+($('#mk-ft').value||0))*12+(+($('#mk-in').value||0));if(!s){toast('Draw the scale line first.');return}if(!inch){toast('Enter the length of that line.');return}s.inches=inch;MK.scale=Math.hypot(s.b[0]-s.a[0],s.b[1]-s.a[1])/inch;mkDraw();mkOpt('scale');toast('Scale set. Pick Measure and drag across anything.')},
   mkSave:async el=>{let p=PH(M.id);mkTextClean();MK.sel=null;mkDraw();el.disabled=true;el.textContent='Saving…';const blob=await new Promise(r=>MK.c.toBlob(r,'image/jpeg',.92));const id=uid();
     const r1=v=>Math.round(v*10)/10,rq=q=>[r1(q[0]),r1(q[1])];const mk={cw:MK.c.width,scale:MK.scale||null,shapes:MK.shapes.map(x=>{const o={...x};if(o.pts)o.pts=o.pts.map(rq);if(o.a){o.a=rq(o.a);o.b=rq(o.b)}if(o.p)o.p=rq(o.p);return o})};
-    if(MK.editOf&&PH(MK.editOf)){const cp=PH(MK.editOf);try{if(AS){const th=await makeThumb(MK.c);const up=await upMedia(blob,th);const old={assetId:cp.assetId,thumbId:cp.thumbId};await upd('photos',cp.id,{...up,thumb:th&&up.thumbId?URL.createObjectURL(th):up.url,mk});if(old.assetId&&old.assetId!==up.assetId)delAsset(old)}else await upd('photos',cp.id,{url:URL.createObjectURL(blob),mk});openModal({kind:'photo',id:cp.id,back:M&&M.back});toast('Markup updated. The original is kept.')}catch(e){el.disabled=false;el.textContent='Save';toast('Couldn\'t save. Check your signal and try again.')}return}
+    if(MK.editOf&&PH(MK.editOf)){const cp=PH(MK.editOf);try{if(AS){const th=await makeThumb(MK.c);const lu=URL.createObjectURL(blob),lt=th?URL.createObjectURL(th):lu;
+      if(PEND[cp.id]){Object.assign(PEND[cp.id],{url:lu,thumb:lt,mk});const it=Q.items.find(x=>x.id===cp.id);if(it){it.blob=blob;it.thumb=th;it.doc={...it.doc,mk};try{Q.db=Q.db||await idb();if(Q.db)Q.db.transaction('q','readwrite').objectStore('q').put(it)}catch(e){}}scheduleRender()}
+      else{const i=S.photos.findIndex(x=>x.id===cp.id);if(i>=0)S.photos[i]={...S.photos[i],url:lu,thumb:lt,mk};scheduleRender();
+        Q.items=Q.items.filter(x=>x.id!=='re_'+cp.id);await qSave({id:'re_'+cp.id,replace:cp.id,old:{assetId:cp.assetId,thumbId:cp.thumbId},blob,thumb:th,doc:{mk,projectId:cp.projectId,takenAt:cp.takenAt}});setTimeout(qRun,50)}}else await upd('photos',cp.id,{url:URL.createObjectURL(blob),mk});openModal({kind:'photo',id:cp.id,back:M&&M.back});toast('Markup updated. The original is kept.')}catch(e){el.disabled=false;el.textContent='Save';toast('Couldn\'t save. Check your signal and try again.')}return}
     if(p.markupOf&&PH(p.markupOf))p=PH(p.markupOf);
     const doc=clean({projectId:p.projectId,kind:'photo',takenAt:p.takenAt,createdAt:Date.now(),lat:p.lat,lng:p.lng,gpsSource:p.gpsSource,code:p.code,tags:p.tags||[],zone:p.zone,trade:p.trade,note:p.note,by:ME.id,byName:ME.name,markupOf:p.id,contentType:'image/jpeg',mk});
     try{if(AS){/* save on the phone right away and upload in the background, so there's no wait (and it works with no signal) */const th=await makeThumb(MK.c);PEND[id]={...doc,id,url:URL.createObjectURL(blob),...(th?{thumb:URL.createObjectURL(th)}:{}),pending:true};await qSave({id,blob,thumb:th,doc});setTimeout(qRun,50)}else await put('photos',{...doc,id,url:URL.createObjectURL(blob),localOnly:true});const bk=M&&M.back;if(bk&&bk.shot)bk.shot=bk.shot.map(x=>x===p.id?id:x);openModal({kind:'photo',id,back:bk});haptic('ok');toast('Saved a marked-up copy. The original is kept.')}
@@ -3723,6 +3730,7 @@ const ACT={
     const on=!mine.every(p=>p.private);for(const p of mine)await upd('photos',p.id,{private:on});const skip=all.length-mine.length;
     toast((on?mine.length+' photo'+(mine.length===1?'':'s')+' now private':mine.length+' photo'+(mine.length===1?'':'s')+' visible to your team again')+(skip?' · '+skip+' taken by others left as is':''),3600);render()},
   selDel:el=>{const ids=[...V.sel].filter(id=>PH(id)&&!PH(id).pending);V.sel=new Set();V.selMode=false;if(ids.length)photosUndoable(ids,ids.length+' photo'+(ids.length===1?'':'s')+' deleted');else render()},
+  editJob:()=>{V.ptab='info';render();setTimeout(()=>{const f=$('#pi-name');if(f){f.scrollIntoView({block:'center'});f.focus()}},60)},
   mapZ:el=>{const svg=el.closest('.mzoom').querySelector('svg');const s=mapState(svg),f=+el.dataset.z;if(!f)mapView(svg,1,+svg.dataset.w/2,+svg.dataset.h/2);else mapView(svg,s.z*f,s.cx,s.cy)},
   dailyPdf:el=>savePdf(P(el.dataset.pid),{tpl:'daily',from:V.logDate,to:V.logDate,per:'4',inc:'notes'})
 };
@@ -3819,7 +3827,11 @@ document.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest(
 document.addEventListener('submit',async e=>{const f=e.target,k=f.dataset.sub;if(!k)return;e.preventDefault();if(k!=='makeReport')f.querySelectorAll('[data-dirty]').forEach(x=>delete x.dataset.dirty);const v=Object.fromEntries(new FormData(f));
   const num=x=>x===''||x==null?null:(isFinite(+x)?+x:null);
   if(k==='createProject'){if(MW.np)MW.np.open=false;const id=await put('projects',{companyName:(v.companyName||'').trim(),useZones:v.useZones==='1',name:titleCase(v.name.trim()),jobNumber:(v.jobNumber||'').trim(),address:v.address.trim(),group:v.group.trim(),lat:num(v.lat),lng:num(v.lng),status:'Active',createdAt:Date.now()});if(f.dataset.from)await cloneInto(f.dataset.from,id);closeModal();V.pid=id;V.tab='project';V.ptab='photos';V.lastProject=id;saveView();render();toast(f.dataset.from?'Job copied':'Project created')}
-  else if(k==='saveProject'){upd('projects',f.dataset.id,{name:v.name.trim(),address:v.address.trim(),group:v.group.trim(),status:v.status==='Done'?'Done':'Active',lat:num(v.lat),lng:num(v.lng),tpProject:v.tpProject.trim(),companyName:(v.companyName||'').trim(),useZones:v.useZones==='1',jobNumber:(v.jobNumber||'').trim(),radius:+v.radius||1200,customer:v.customer.trim(),phone:v.phone.trim()});toast('Job info saved')}
+  else if(k==='saveProject'){/* only change the fields this form has, so a missing field can't stop the save or wipe what's there */
+    const has=n=>n in v,t=n=>String(v[n]||'').trim(),pt={};if(!t('name')){toast('The job needs a name.');return}pt.name=t('name');
+    ['address','group','tpProject','companyName','jobNumber','customer','phone'].forEach(n=>{if(has(n))pt[n]=t(n)});
+    if(has('status'))pt.status=v.status==='Done'?'Done':'Active';if(has('lat'))pt.lat=num(v.lat);if(has('lng'))pt.lng=num(v.lng);if(has('useZones'))pt.useZones=v.useZones==='1';if(has('radius'))pt.radius=+v.radius||1200;
+    await upd('projects',f.dataset.id,pt);toast('Job info saved')}
   else if(k==='comment'){const t=v.text.trim();if(!t)return;await put('comments',{photoId:f.dataset.id,projectId:PH(f.dataset.id)?.projectId,text:t,by:ME.id,byName:ME.name,at:Date.now()});S.members.filter(m=>m.name&&t.includes('@'+m.name)).forEach(m=>alertFor(m.id,`${ME.name} mentioned you: "${t.slice(0,120)}"`,{photoId:f.dataset.id,projectId:PH(f.dataset.id)?.projectId}));f.reset();$('#cmts').innerHTML=commentsHtml(f.dataset.id)}
   else if(k==='bulkSave'){const ps=M.ids.map(PH).filter(p=>p&&!p.pending);let n=0;
     for(const p of ps){const ch={};

@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="bc-ver" content="122f2acc96">
+<meta name="bc-ver" content="5b0efe68a2">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-cCCUja8F/afp0/pD2Anvt5sfbT4YuWy7gVG6GnaapSg=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-Pk9m2ioZGgogFumFhq8alsDzXDga1OunX/GZwFbSHr8=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Build Camera</title>
@@ -1206,7 +1206,7 @@ async function wqWrite(op,col,id,data){
   if(OFFLINE()||navigator.onLine===false||wqGet().some(x=>x.team===qTeam())){wqAdd(op,col,id,data);wqNote();wqFlush();return}
   try{const r=DB.collection(col).doc(id);await (op==='set'?r.set(data):op==='update'?r.update(data):r.delete())}catch(e){wqAdd(op,col,id,data);wqNote()}}
 let wqBusy=false;
-async function wqFlush(){if(wqBusy||!DB||OFFLINE()||navigator.onLine===false)return;wqBusy=true;
+async function wqFlush(){if(OFFLINE()){qRun();return}if(wqBusy||!DB||navigator.onLine===false)return;wqBusy=true;
   try{for(const w of wqGet()){if(w.team!==qTeam())continue;const r=DB.collection(w.col).doc(w.id);
       try{await (w.op==='set'?r.set(w.data):w.op==='update'?r.update(w.data):r.delete())}catch(e){break}
       wqPut(wqGet().filter(x=>!(x.col===w.col&&x.id===w.id&&x.team===w.team)))}}finally{wqBusy=false}}
@@ -1238,7 +1238,15 @@ async function qDrop(id){Q.items=Q.items.filter(x=>x.id!==id);try{if(Q.db)Q.db.t
 async function qLoad(){try{Q.db=await idb();if(!Q.db)return;const r=Q.db.transaction('q').objectStore('q').getAll();r.onsuccess=()=>{(r.result||[]).forEach(it=>{if(!Q.items.some(x=>x.id===it.id)){Q.items.push(it);PEND[it.id]={...it.doc,id:it.id,url:URL.createObjectURL(it.blob),pending:true}}});renderTop();scheduleRender();qRun()}}catch(e){}}
 let qBusy=false;
 const pendEdits=id=>{const p=PEND[id];if(!p)return {};const o={...p};delete o.url;delete o.thumb;delete o.pending;delete o.id;return o};
+/* is there real signal right now? (a quick ping, gives up after 5 s) */
+async function hasSignal(){if(navigator.onLine===false)return false;try{const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);const r=await fetch('https://zrdgebzujpsatzxcvryi.supabase.co/auth/v1/health?t='+Date.now(),{cache:'no-store',signal:c.signal});clearTimeout(t);return r.status<500}catch(e){return false}}
+/* No-signal mode turns itself off as soon as there's signal, so waiting photos upload without asking */
+let SIGCHK=0;
+async function autoOnline(){if(!OFFLINE()||Date.now()-SIGCHK<15000)return false;SIGCHK=Date.now();if(!(await hasSignal()))return false;
+  try{localStorage.setItem('pc-offline','off')}catch(e){}renderTop();if(V.tab==='uploads')render();
+  const n=Q.items.length+wqGet().filter(x=>x.team===qTeam()).length;if(n)toast('Signal is back. Uploading '+n+' waiting item'+(n>1?'s':'')+'…',3500);setTimeout(wqFlush,500);return true}
 async function qRun(){
+  if(OFFLINE()&&!(await autoOnline())){return}
   if(qBusy||!AS||!Q.items.length||OFFLINE())return; qBusy=true;
   for(const it of [...Q.items]){
     if(it.team&&it.team!==qTeam())continue; /* belongs to a different company signed in on this phone before */
@@ -1247,7 +1255,8 @@ async function qRun(){
   }
   qBusy=false; scheduleRender();wqFlush();
 }
-addEventListener('online',qRun); setInterval(qRun,30000);
+addEventListener('online',()=>{SIGCHK=0;setTimeout(qRun,1000)}); setInterval(qRun,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){SIGCHK=0;setTimeout(qRun,800)}});
 
 /* ---------- photo processing ---------- */
 async function readExif(file){
@@ -3801,7 +3810,7 @@ document.addEventListener('change',async e=>{const el=e.target,k=el.dataset.ch;i
     const i=(p.pins||[]).indexOf(q)+1,title=`Pin ${i}${q.tag?' · '+q.tag:''}${q.note?': '+q.note:''}`;
     let tid=q.taskId;if(tid&&S.tasks.some(t=>t.id===tid))await upd('tasks',tid,{assignee:to,title});else tid=await put('tasks',{projectId:p.projectId,title,type:'punch',assignee:to,assigneeText:'',due:'',photoId:p.id,pinId:q.id,done:false,createdAt:Date.now(),by:ME.name});
     await updPin(PH(p.id),q.id,{assignee:to,taskId:tid});alertFor(to,`${ME.name} assigned you a punch item: ${title} (${P(p.projectId)?.name||''})`,{taskId:tid,photoId:p.id,projectId:p.projectId});toast('Punch item sent to '+(M_(to)?.name||''));renderModal()}
-  else if(k==='offline'){try{localStorage.setItem('pc-offline',el.checked?'on':'off')}catch(e){}if(!el.checked)qRun();render();renderTop();toast(el.checked?'No-signal mode on. Photos stay on this phone.':'No-signal mode off. Uploading waiting photos…')}
+  else if(k==='offline'){try{localStorage.setItem('pc-offline',el.checked?'on':'off')}catch(e){}if(!el.checked)qRun();render();renderTop();toast(el.checked?'No-signal mode on. Photos stay on this phone and upload on their own when you have signal.':'No-signal mode off. Uploading waiting photos…')}
   else if(k==='hookUrl'){const u=el.value.trim();if(u&&!/^https:\/\//i.test(u)){toast('The URL needs to start with https://');return}put('settings',{id:'hooks',url:u});toast(u?'Saved. New photos will be sent there.':'Disconnected')}
   else if(k==='pDesc'){upd('projects',el.dataset.id,{description:el.value.trim()})}
   else if(k==='mapDone'){V.mapDone=el.checked;render()}
@@ -4028,7 +4037,7 @@ function onbSeen(){try{return localStorage.getItem('pc-onboarded')==='1'}catch(e
 function onbMark(){try{localStorage.setItem('pc-onboarded','1')}catch(e){}}
 function scrUploads(){const on=OFFLINE(),its=Q.items;
   return `<button class="btn sm bkm" data-a="tab" data-t="more">${I('back')} Menu</button><h1 style="margin-top:6px">Uploads</h1>
-  <label class="offsw ${on?'on':''}"><input type="checkbox" data-ch="offline" ${on?'checked':''}><span class="t" style="display:grid;gap:2px"><b>No-signal mode</b><span class="note" style="margin:0">${on?'On. Photos save on this phone and wait here. Turn it off when you have signal to upload them.':'Off. Photos upload as you take them. If the signal drops they wait here and upload on their own.'}</span></span></label>
+  <label class="offsw ${on?'on':''}"><input type="checkbox" data-ch="offline" ${on?'checked':''}><span class="t" style="display:grid;gap:2px"><b>No-signal mode</b><span class="note" style="margin:0">${on?'On. Photos save on this phone and wait here. As soon as you have signal it turns itself off and uploads them.':'Off. Photos upload as you take them. If the signal drops they wait here and upload on their own.'}</span></span></label>
   <div class="row" style="margin:14px 0 6px"><h2 style="flex:1">${its.length?its.length+' waiting to upload':'Nothing waiting'}</h2>${its.length&&!on?'<button class="btn pri" data-a="qNow">'+I('cloud')+' Upload Now</button>':''}</div>
   ${its.length?`<div class="hcard">${its.map(it=>{const d=it.doc||{},pr=P(d.projectId),u=PEND[it.id]?.url;return `<div class="qitem">${u&&d.kind!=='video'?`<img src="${esc(u)}" alt="">`:`<span class="ph0"></span>`}<span class="t"><b>${esc(pr?.name||'No job')}</b><span>${fmtDay(d.takenAt)} ${fmtTime(d.takenAt)}${d.zone?' · '+esc(d.zone):''} · ${(it.blob?.size/1048576||0).toFixed(1)} MB</span></span><button class="ib" data-a="qDel" data-id="${it.id}" aria-label="Delete this waiting photo">${I('trash')}</button></div>`}).join('')}</div>`:`<p class="note">Every photo is uploaded.</p>`}
   <p class="note">Waiting photos are kept in this phone's browser storage until they upload. Don't clear Safari's website data while photos are waiting.</p>`}

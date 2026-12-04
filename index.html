@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta name="bc-ver" content="7e8468fbf5">
+<meta name="bc-ver" content="122f2acc96">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-p2W8K9tjso2W56+xoZIy/rLvbPnIX6lHGDKt9b27OEs=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-V8rkA6X0SUyNHExfogSVMfnlKEhe+Lau1IYJ0zLHUo4=' 'sha256-lAs4lxl3VxWvUUeUC89HBWddCIRhsjgzXVLy5zFSUaU=' 'sha256-cCCUja8F/afp0/pD2Anvt5sfbT4YuWy7gVG6GnaapSg=' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' blob: data: https://zrdgebzujpsatzxcvryi.supabase.co wss://zrdgebzujpsatzxcvryi.supabase.co https://api.pwnedpasswords.com https://*.ingest.sentry.io https://*.ingest.us.sentry.io https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Build Camera</title>
@@ -1965,8 +1965,8 @@ addEventListener('error',e=>logErr(e.error||e.message,'page'));addEventListener(
 /* updates: when a newer version is live, load it right away (or offer a button if you're in the middle of something) */
 const BCVER=(document.querySelector('meta[name="bc-ver"]')||{}).content||'';let UPCHK=0;
 async function checkUpdate(){if(!BCVER||Date.now()-UPCHK<30000)return;UPCHK=Date.now();
-  try{const t=await (await fetch('/sw.js?u='+Date.now(),{cache:'no-store'})).text();const v=(t.match(/version (\w+)/)||[])[1];if(!v||v===BCVER)return;
-    const busy=M||Object.keys(PEND||{}).length||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');const go=()=>location.replace('/?app&v='+v);
+  try{const t=await (await fetch('/sw.js?u='+Date.now(),{cache:'no-store'})).text();const v=(t.match(/version (\w+)/)||[])[1];if(!v||v===BCVER)return;try{if(new URLSearchParams(location.search).get('v')===v||sessionStorage.getItem('bc-upd-tried')===v)return;}catch(e){}
+    const busy=M||Object.keys(PEND||{}).length||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');const go=()=>{try{sessionStorage.setItem('bc-upd-tried',v)}catch(e){}location.replace('/?app&v='+v)};
     if(!busy){go();return}
     if(!document.getElementById('updbar')){const b=document.createElement('button');b.id='updbar';b.className='updbar';b.textContent='New version ready. Tap to update.';b.onclick=go;document.body.appendChild(b)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
